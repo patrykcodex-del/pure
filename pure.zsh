@@ -121,6 +121,12 @@ prompt_pure_set_colors() {
 	done
 }
 
+prompt_pure_set_prompt_path() {
+	local path=${(%):-%~}
+	path=${path//\%/%%}
+	typeset -g prompt_pure_prompt_path=${path//\//%F{$prompt_pure_colors[path:separator]}/%F{$prompt_pure_colors[path]}}
+}
+
 prompt_pure_preprompt_render() {
 	setopt localoptions noshwordsplit
 
@@ -193,6 +199,7 @@ prompt_pure_precmd() {
 
 	# Modify the colors if some have changed..
 	prompt_pure_set_colors
+	prompt_pure_set_prompt_path
 
 	# Perform async Git dirty check and fetch.
 	prompt_pure_async_tasks
@@ -878,6 +885,7 @@ prompt_pure_setup() {
 		host                 242
 		node_version         green
 		path                 blue
+		path:separator       242
 		prompt:error         red
 		prompt:success       magenta
 		prompt:continuation  242
@@ -903,6 +911,7 @@ prompt_pure_setup() {
 
 	# Initialize globals referenced by PROMPT via prompt subst.
 	typeset -gA prompt_pure_vcs_info
+	typeset -g prompt_pure_prompt_path
 	typeset -g prompt_pure_git_branch_color=$prompt_pure_colors[git:branch]
 
 	# Construct PROMPT once, both preprompt and prompt line. Kept
@@ -930,7 +939,7 @@ prompt_pure_setup() {
 	# Preprompt line: each %(NV..) section only renders when its psvar is non-empty.
 	PROMPT='%(12V.%F{$prompt_pure_colors[suspended_jobs]}%12v%f .)'
 	PROMPT+='%(13V.%F{$prompt_pure_colors['"${prompt_pure_state[user_color]:-user}"']}%n%f%F{$prompt_pure_colors[host]}@%m%f .)'
-	PROMPT+='%F{${prompt_pure_colors[path]}}%~%f'
+	PROMPT+='%F{${prompt_pure_colors[path]}}${prompt_pure_prompt_path}%f'
 	PROMPT+='%(14V. %F{${prompt_pure_git_branch_color}}%14v%(15V.%F{$prompt_pure_colors[git:dirty]}%15v.)%f.)'
 	PROMPT+='%(16V. %F{$prompt_pure_colors[git:action]}%16v%f.)'
 	PROMPT+='%(17V. %F{$prompt_pure_colors[git:arrow]}%17v%f.)'
